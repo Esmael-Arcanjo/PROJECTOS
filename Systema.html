@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SaaS Modular Workspace</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            vscode: {
+              bg: '#0b0f17',
+              mainBg: '#0f141c',
+              sidebar: '#141a24',
+              activity: '#0b0f17',
+              header: '#141a24',
+              border: '#1e293b',
+              card: '#18202f',
+              tabActive: '#18202f',
+              tabInactive: '#101622',
+              statusBar: '#2563eb'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <script>
+    window.toggleTree = function(treeId) {
+      const tree = document.getElementById(treeId);
+      const icon = document.getElementById(treeId + 'Icon');
+      if (tree) {
+        tree.classList.toggle('hidden');
+        if (icon) {
+          icon.classList.toggle('rotate-90');
+        }
+      }
+    };
+
+    window.openSubTab = function(parentModule, subItemName, iconClass, colorTheme) {
+      const tabContainer = document.getElementById('tabContainer');
+      const breadcrumb = document.getElementById('breadcrumbText');
+      if (breadcrumb) breadcrumb.innerText = `${parentModule} / ${subItemName}`;
+
+      document.querySelectorAll('.tab-item').forEach(el => {
+        el.classList.remove('bg-vscode-tabActive', 'text-cyan-400', 'border-t-2', 'border-cyan-400');
+        el.classList.add('bg-vscode-tabInactive', 'text-gray-400');
+      });
+
+      const existingTab = Array.from(tabContainer.children).find(tab => tab.innerText.includes(subItemName));
+      if (existingTab) {
+        existingTab.classList.remove('bg-vscode-tabInactive', 'text-gray-400');
+        existingTab.classList.add('bg-vscode-tabActive', 'text-cyan-400', 'border-t-2', 'border-cyan-400');
+        return;
+      }
+
+      const newTab = document.createElement('div');
+      newTab.className = "tab-item bg-vscode-tabActive text-cyan-400 border-t-2 border-cyan-400 h-full flex items-center px-3 space-x-2 border-r border-vscode-border cursor-pointer text-xs font-medium shrink-0";
+      newTab.innerHTML = `
+        <i class="fa-solid ${iconClass} text-${colorTheme}-400"></i>
+        <span>${subItemName}</span>
+        <i class="fa-solid fa-xmark text-gray-500 hover:text-gray-300 ml-2 rounded p-0.5" onclick="this.parentElement.remove(); event.stopPropagation();"></i>
+      `;
+      tabContainer.appendChild(newTab);
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f141c; }
+    ::-webkit-scrollbar-thumb { background: #26334d; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3b4f76; }
+  </style>
+</head>
+<body class="bg-vscode-bg text-gray-200 h-full flex flex-col font-sans select-none overflow-hidden text-xs">
+
+  <!-- TOP HEADER -->
+  <header class="h-9 bg-vscode-header border-b border-vscode-border flex items-center justify-between px-2 shrink-0">
+    <div class="flex items-center space-x-3">
+      <div class="flex items-center space-x-2 text-gray-400 font-medium">
+        <svg class="w-4 h-4 text-cyan-400" viewBox="0 0 100 100" fill="currentColor">
+          <polygon points="50,5 95,30 95,70 50,95 5,70 5,30" fill="none" stroke="currentColor" stroke-width="8"/>
+          <path d="M50 20 L80 37 L50 55 L20 37 Z" fill="currentColor"/>
+        </svg>
+        <span class="font-bold text-gray-200">XESMA</span>
+        <span class="text-gray-600">/</span>
+        <span id="breadcrumbText" class="text-gray-400">CRM de Vendas</span>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="flex-1 flex items-center h-full px-4 overflow-x-auto justify-start space-x-0" id="tabContainer">
+      <div class="tab-item bg-vscode-tabActive text-cyan-400 border-t-2 border-cyan-400 h-full flex items-center px-3 space-x-2 border-r border-vscode-border cursor-pointer text-xs font-medium shrink-0">
+        <i class="fa-solid fa-table-columns text-cyan-400"></i>
+        <span>Funil de Vendas (Kanban)</span>
+        <i class="fa-solid fa-xmark text-gray-500 hover:text-gray-300 ml-2 rounded p-0.5"></i>
+      </div>
+      <div class="tab-item bg-vscode-tabInactive text-gray-400 hover:text-gray-200 h-full flex items-center px-3 space-x-2 border-r border-vscode-border cursor-pointer text-xs font-medium shrink-0">
+        <i class="fa-solid fa-comments text-emerald-400"></i>
+        <span>Chat Lead: Maria Silva</span>
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <i class="fa-solid fa-xmark text-gray-500 hover:text-gray-300 ml-1 rounded p-0.5"></i>
+      </div>
+      <div class="tab-item bg-vscode-tabInactive text-gray-400 hover:text-gray-200 h-full flex items-center px-3 space-x-2 border-r border-vscode-border cursor-pointer text-xs font-medium shrink-0">
+        <i class="fa-solid fa-code text-amber-400"></i>
+        <span>Docs: Email API</span>
+        <i class="fa-solid fa-xmark text-gray-500 hover:text-gray-300 ml-1 rounded p-0.5"></i>
+      </div>
+    </div>
+
+    <!-- HEADER RIGHT -->
+    <div class="flex items-center space-x-3 text-gray-400">
+      <button class="bg-cyan-600 hover:bg-cyan-500 text-white px-2.5 py-1 rounded text-xs font-medium flex items-center space-x-1">
+        <i class="fa-solid fa-plus text-xs"></i>
+        <span>Novo Lead</span>
+      </button>
+      <button class="hover:text-white relative p-1">
+        <i class="fa-regular fa-bell"></i>
+        <span class="absolute top-0 right-0 w-2 h-2 bg-cyan-500 rounded-full"></span>
+      </button>
+      <div class="w-6 h-6 rounded-full bg-cyan-700 flex items-center justify-center text-white font-bold text-xs ring-1 ring-cyan-400">
+        JS
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <div class="flex-1 flex overflow-hidden relative">
+
+    <!-- EXTREME LEFT ACTIVITY BAR -->
+    <aside class="w-12 bg-vscode-activity border-r border-vscode-border flex flex-col items-center py-3 justify-between shrink-0">
+      <div class="flex flex-col space-y-4 items-center">
+        <button class="text-cyan-400 p-2 rounded-lg hover:bg-gray-800/60" title="Workspace">
+          <i class="fa-solid fa-cubes text-base"></i>
+        </button>
+        <button class="text-emerald-400 p-2 rounded-lg hover:bg-gray-800/60" title="Automações">
+          <i class="fa-solid fa-bolt text-base"></i>
+        </button>
+      </div>
+      <div class="flex flex-col space-y-4 items-center">
+        <button class="text-gray-500 hover:text-gray-200 p-2 rounded-lg hover:bg-gray-800/60" title="Planos">
+          <i class="fa-regular fa-credit-card text-base"></i>
+        </button>
+        <button class="text-gray-500 hover:text-gray-200 p-2 rounded-lg hover:bg-gray-800/60" title="Configurações">
+          <i class="fa-solid fa-gear text-base"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- SIDEBAR MÓDULOS -->
+    <aside class="w-64 bg-vscode-sidebar border-r border-vscode-border flex flex-col shrink-0">
+      <div class="p-3 border-b border-vscode-border flex items-center justify-between">
+        <div class="flex items-center space-x-2 truncate">
+          <div class="w-7 h-7 rounded bg-gradient-to-br from-cyan-600 to-blue-700 flex items-center justify-center font-bold text-white shrink-0">
+            ME
+          </div>
+          <div class="truncate">
+            <div class="flex items-center space-x-1.5">
+              <span class="font-semibold text-gray-200 truncate">Minha Empresa Ltd</span>
+              <span class="bg-cyan-950 text-cyan-400 text-[10px] px-1.5 py-0.2 rounded border border-cyan-800/50 font-mono">PRO</span>
+            </div>
+            <p class="text-[10px] text-gray-400 truncate">SaaS Account • Brasil</p>
+          </div>
+        </div>
+        <button class="text-gray-500 hover:text-gray-300 p-1"><i class="fa-solid fa-pen-to-square"></i></button>
+      </div>
+
+      <div class="px-3 py-1.5 bg-vscode-bg/50 border-b border-vscode-border/50 flex items-center justify-between text-[11px]">
+        <span class="text-gray-400 flex items-center space-x-1">
+          <i class="fa-solid fa-user-shield text-cyan-500"></i>
+          <span>Usuário Conectado:</span>
+        </span>
+        <span class="text-cyan-400 font-mono bg-cyan-950/80 px-1.5 py-0.5 rounded text-[10px]">Client Admin</span>
+      </div>
+
+      <!-- ARVORE DO MENU COM AS 3 PASTAS ORGANIZADAS -->
+      <div class="flex-1 overflow-y-auto p-2 space-y-3">
+        
+        <!-- PASTA 1: VENDAS E PRESENÇA DIGITAL -->
+        <div>
+          <div class="flex items-center justify-between text-gray-300 font-medium py-1 px-1.5 hover:bg-gray-800/40 rounded cursor-pointer" onclick="toggleTree('salesFolderTree')">
+            <div class="flex items-center space-x-2">
+              <i id="salesFolderTreeIcon" class="fa-solid fa-chevron-down text-[10px] text-gray-500 transition-transform rotate-90"></i>
+              <i class="fa-solid fa-folder text-amber-400"></i>
+              <span class="tracking-wide font-semibold text-gray-200">Vendas e presença digital</span>
+            </div>
+          </div>
+          <div id="salesFolderTree" class="pl-3 space-y-1 mt-1 border-l border-vscode-border/50 ml-2">
+            
+            <!-- CRM DE VENDAS -->
+            <div>
+              <div class="flex items-center justify-between text-gray-300 py-1 px-1.5 hover:bg-gray-800/40 rounded cursor-pointer" onclick="toggleTree('crmTree')">
+                <div class="flex items-center space-x-2">
+                  <i id="crmTreeIcon" class="fa-solid fa-chevron-down text-[9px] text-gray-500 transition-transform rotate-90"></i>
+                  <i class="fa-solid fa-table-columns text-cyan-400"></i>
+                  <span>CRM de Vendas</span>
+                </div>
+              </div>
+              <div id="crmTree" class="pl-4 space-y-0.5 mt-0.5">
+                <div onclick="openSubTab('CRM de Vendas', 'Funil de Vendas', 'fa-table-columns', 'cyan')" class="text-cyan-400 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Funil de Vendas</div>
+                <div onclick="openSubTab('CRM de Vendas', 'Leads & Contatos', 'fa-address-book', 'cyan')" class="flex items-center justify-between text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">
+                  <span>Leads & Contatos</span>
+                  <span class="bg-gray-800 text-gray-400 text-[10px] px-1.5 rounded-full font-mono">28</span>
+                </div>
+                <div onclick="openSubTab('CRM de Vendas', 'Relatórios', 'fa-chart-line', 'cyan')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Relatórios</div>
+              </div>
+            </div>
+
+            <!-- LINK NA BIO -->
+            <div>
+              <div class="flex items-center justify-between text-gray-300 py-1 px-1.5 hover:bg-gray-800/40 rounded cursor-pointer" onclick="toggleTree('linkBioTree')">
+                <div class="flex items-center space-x-2">
+                  <i id="linkBioTreeIcon" class="fa-solid fa-chevron-down text-[9px] text-gray-500 transition-transform"></i>
+                  <i class="fa-solid fa-link text-indigo-400"></i>
+                  <span>Link na Bio</span>
+                </div>
+              </div>
+              <div id="linkBioTree" class="hidden pl-4 space-y-0.5 mt-0.5">
+                <div onclick="openSubTab('Link na Bio', 'Meus Links', 'fa-list-check', 'indigo')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Meus Links</div>
+                <div onclick="openSubTab('Link na Bio', 'Aparência & Tema', 'fa-palette', 'indigo')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Aparência & Tema</div>
+                <div onclick="openSubTab('Link na Bio', 'Métricas & Cliques', 'fa-chart-pie', 'indigo')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Métricas & Cliques</div>
+              </div>
+            </div>
+
+            <!-- ATENDIMENTO CHATBOT -->
+            <div>
+              <div class="flex items-center justify-between text-gray-300 py-1 px-1.5 hover:bg-gray-800/40 rounded cursor-pointer" onclick="toggleTree('botTree')">
+                <div class="flex items-center space-x-2">
+                  <i id="botTreeIcon" class="fa-solid fa-chevron-down text-[9px] text-gray-500 transition-transform"></i>
+                  <i class="fa-solid fa-robot text-emerald-400"></i>
+                  <span>Atendimento Chatbot</span>
+                </div>
+              </div>
+              <div id="botTree" class="hidden pl-4 space-y-0.5 mt-0.5">
+                <div onclick="openSubTab('Chatbot', 'Caixa de Entrada', 'fa-inbox', 'emerald')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Caixa de Entrada</div>
+                <div onclick="openSubTab('Chatbot', 'Fluxos de Automação', 'fa-diagram-project', 'emerald')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Fluxos de Automação</div>
+                <div onclick="openSubTab('Chatbot', 'Configs do Bot', 'fa-sliders', 'emerald')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Configs do Bot</div>
+              </div>
+            </div>
+
+            <!-- MARKETING DIGITAL -->
+            <div>
+              <div class="flex items-center justify-between text-gray-300 py-1 px-1.5 hover:bg-gray-800/40 rounded cursor-pointer" onclick="toggleTree('mktTree')">
+                <div class="flex items-center space-x-2">
+                  <i id="mktTreeIcon" class="fa-solid fa-chevron-down text-[9px] text-gray-500 transition-transform"></i>
+                  <i class="fa-solid fa-bullhorn text-pink-400"></i>
+                  <span>Marketing Digital</span>
+                </div>
+              </div>
+              <div id="mktTree" class="hidden pl-4 space-y-0.5 mt-0.5">
+                <div onclick="openSubTab('Marketing Digital', 'Campanhas', 'fa-rectangle-ad', 'pink')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Campanhas</div>
+                <div onclick="openSubTab('Marketing Digital', 'Automações de E-mail', 'fa-paper-plane', 'pink')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Automações de E-mail</div>
+                <div onclick="openSubTab('Marketing Digital', 'Landing Pages', 'fa-browser', 'pink')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Landing Pages</div>
+                <div onclick="openSubTab('Marketing Digital', 'Pixel & Analytics', 'fa-chart-line', 'pink')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Pixel & Analytics</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- PASTA 2: GESTÃO DA EMPRESA -->
+        <div>
+          <div class="flex items-center justify-between text-gray-300 font-medium py-1 px-1.5 hover:bg-gray-800/40 rounded cursor-pointer" onclick="toggleTree('mgmtFolderTree')">
+            <div class="flex items-center space-x-2">
+              <i id="mgmtFolderTreeIcon" class="fa-solid fa-chevron-down text-[10px] text-gray-500 transition-transform rotate-90"></i>
+              <i class="fa-solid fa-folder text-blue-400"></i>
+              <span class="tracking-wide font-semibold text-gray-200">Gestão da empresa</span>
+            </div>
+          </div>
+          <div id="mgmtFolderTree" class="pl-3 space-y-1 mt-1 border-l border-vscode-border/50 ml-2">
+            
+            <!-- ERP -->
+            <div>
+              <div class="flex items-center justify-between text-gray-300 py-1 px-1.5 hover:bg-gray-800/40 rounded cursor-pointer" onclick="toggleTree('erpTree')">
+                <div class="flex items-center space-x-2">
+                  <i id="erpTreeIcon" class="fa-solid fa-chevron-down text-[9px] text-gray-500 transition-transform"></i>
+                  <i class="fa-solid fa-box-archive text-blue-400"></i>
+                  <span>ERP</span>
+                </div>
+              </div>
+              <div id="erpTree" class="hidden pl-4 space-y-0.5 mt-0.5">
+                <div onclick="openSubTab('ERP', 'Faturamento & Notas', 'fa-file-invoice-dollar', 'blue')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Faturamento & Notas</div>
+                <div onclick="openSubTab('ERP', 'Controle de Estoque', 'fa-boxes-stacked', 'blue')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Controle de Estoque</div>
+                <div onclick="openSubTab('ERP', 'Contas Pagar/Receber', 'fa-receipt', 'blue')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Contas Pagar/Receber</div>
+                <div onclick="openSubTab('ERP', 'Gestão de Compras', 'fa-cart-shopping', 'blue')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Gestão de Compras</div>
+              </div>
+            </div>
+
+            <!-- RH -->
+            <div>
+              <div class="flex items-center justify-between text-gray-300 py-1 px-1.5 hover:bg-gray-800/40 rounded cursor-pointer" onclick="toggleTree('rhTree')">
+                <div class="flex items-center space-x-2">
+                  <i id="rhTreeIcon" class="fa-solid fa-chevron-down text-[9px] text-gray-500 transition-transform"></i>
+                  <i class="fa-solid fa-users text-rose-400"></i>
+                  <span>RH</span>
+                </div>
+              </div>
+              <div id="rhTree" class="hidden pl-4 space-y-0.5 mt-0.5">
+                <div onclick="openSubTab('RH', 'Colaboradores', 'fa-user-tie', 'rose')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Colaboradores</div>
+                <div onclick="openSubTab('RH', 'Folha de Pagamento', 'fa-money-check-dollar', 'rose')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Folha de Pagamento</div>
+                <div onclick="openSubTab('RH', 'Ponto Digital', 'fa-clock', 'rose')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Ponto Digital</div>
+                <div onclick="openSubTab('RH', 'Benefícios', 'fa-heart-pulse', 'rose')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Benefícios</div>
+              </div>
+            </div>
+
+            <!-- ASSINATURA DE DOCUMENTOS -->
+            <div>
+              <div class="flex items-center justify-between text-gray-300 py-1 px-1.5 hover:bg-gray-800/40 rounded cursor-pointer" onclick="toggleTree('docSignTree')">
+                <div class="flex items-center space-x-2">
+                  <i id="docSignTreeIcon" class="fa-solid fa-chevron-down text-[9px] text-gray-500 transition-transform"></i>
+                  <i class="fa-solid fa-file-signature text-teal-400"></i>
+                  <span>Assinatura de Documentos</span>
+                </div>
+              </div>
+              <div id="docSignTree" class="hidden pl-4 space-y-0.5 mt-0.5">
+                <div onclick="openSubTab('Assinatura', 'Documentos', 'fa-folder-closed', 'teal')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Documentos</div>
+                <div onclick="openSubTab('Assinatura', 'Nova Assinatura', 'fa-file-circle-plus', 'teal')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Nova Assinatura</div>
+                <div onclick="openSubTab('Assinatura', 'Modelos (Templates)', 'fa-copy', 'teal')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Modelos (Templates)</div>
+                <div onclick="openSubTab('Assinatura', 'Signatários & Contatos', 'fa-signature', 'teal')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Signatários & Contatos</div>
+              </div>
+            </div>
+
+            <!-- RECEBIMENTOS -->
+            <div>
+              <div class="flex items-center justify-between text-gray-300 py-1 px-1.5 hover:bg-gray-800/40 rounded cursor-pointer" onclick="toggleTree('receiptsTree')">
+                <div class="flex items-center space-x-2">
+                  <i id="receiptsTreeIcon" class="fa-solid fa-chevron-down text-[9px] text-gray-500 transition-transform"></i>
+                  <i class="fa-solid fa-hand-holding-dollar text-emerald-400"></i>
+                  <span>Recebimentos</span>
+                </div>
+              </div>
+              <div id="receiptsTree" class="hidden pl-4 space-y-0.5 mt-0.5">
+                <div onclick="openSubTab('Recebimentos', 'Visão Geral', 'fa-chart-line', 'emerald')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Visão Geral</div>
+                <div onclick="openSubTab('Recebimentos', 'Cobranças & Faturas', 'fa-file-invoice-dollar', 'emerald')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Cobranças & Faturas</div>
+                <div onclick="openSubTab('Recebimentos', 'Assinaturas (Recorrência)', 'fa-repeat', 'emerald')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Assinaturas (Recorrência)</div>
+                <div onclick="openSubTab('Recebimentos', 'Relatório Financeiro', 'fa-chart-pie', 'emerald')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Relatório Financeiro</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- PASTA 3: APIS PARA DESENVOLVEDORES -->
+        <div>
+          <div class="flex items-center justify-between text-gray-300 font-medium py-1 px-1.5 hover:bg-gray-800/40 rounded cursor-pointer" onclick="toggleTree('apiFolderTree')">
+            <div class="flex items-center space-x-2">
+              <i id="apiFolderTreeIcon" class="fa-solid fa-chevron-down text-[10px] text-gray-500 transition-transform rotate-90"></i>
+              <i class="fa-solid fa-folder text-purple-400"></i>
+              <span class="tracking-wide font-semibold text-gray-200">APIs para desenvolvedores</span>
+            </div>
+          </div>
+          <div id="apiFolderTree" class="pl-3 space-y-1 mt-1 border-l border-vscode-border/50 ml-2">
+            
+            <!-- EMAIL API -->
+            <div>
+              <div class="flex items-center justify-between text-gray-300 py-1 px-1.5 hover:bg-gray-800/40 rounded cursor-pointer" onclick="toggleTree('emailApiTree')">
+                <div class="flex items-center space-x-2">
+                  <i id="emailApiTreeIcon" class="fa-solid fa-chevron-down text-[9px] text-gray-500 transition-transform"></i>
+                  <i class="fa-regular fa-paper-plane text-amber-400"></i>
+                  <span>Email API</span>
+                </div>
+                <span class="text-[10px] font-mono text-gray-500">7.5k/10k</span>
+              </div>
+              <div id="emailApiTree" class="hidden pl-4 space-y-0.5 mt-0.5">
+                <div onclick="openSubTab('Email API', 'Público', 'fa-users', 'amber')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Público</div>
+                <div onclick="openSubTab('Email API', 'Caixas de entrada', 'fa-inbox', 'amber')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Caixas de entrada</div>
+                <div onclick="openSubTab('Email API', 'Transmissões', 'fa-tower-cell', 'amber')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Transmissões</div>
+                <div onclick="openSubTab('Email API', 'Automações', 'fa-diagram-project', 'amber')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Automações</div>
+                <div onclick="openSubTab('Email API', 'Métricas', 'fa-chart-pie', 'amber')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Métricas</div>
+                <div onclick="openSubTab('Email API', 'Domínios', 'fa-globe', 'amber')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Domínios</div>
+                <div onclick="openSubTab('Email API', 'Registros', 'fa-receipt', 'amber')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Registros</div>
+                <div onclick="openSubTab('Email API', 'Chaves de API', 'fa-key', 'amber')" class="text-cyan-400 font-medium py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Chaves de API</div>
+                <div onclick="openSubTab('Email API', 'Webhooks', 'fa-network-wired', 'amber')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Webhooks</div>
+              </div>
+            </div>
+
+            <!-- PAYMENTS API -->
+            <div>
+              <div class="flex items-center justify-between text-gray-300 py-1 px-1.5 hover:bg-gray-800/40 rounded cursor-pointer" onclick="toggleTree('payApiTree')">
+                <div class="flex items-center space-x-2">
+                  <i id="payApiTreeIcon" class="fa-solid fa-chevron-down text-[9px] text-gray-500 transition-transform"></i>
+                  <i class="fa-solid fa-wallet text-emerald-400"></i>
+                  <span>Payments API</span>
+                </div>
+              </div>
+              <div id="payApiTree" class="hidden pl-4 space-y-0.5 mt-0.5">
+                <div onclick="openSubTab('Payments API', 'Página inicial', 'fa-house', 'emerald')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Página inicial</div>
+                <div onclick="openSubTab('Payments API', 'Saldos', 'fa-scale-balanced', 'emerald')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Saldos</div>
+                <div onclick="openSubTab('Payments API', 'Transações', 'fa-arrow-right-arrow-left', 'emerald')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Transações</div>
+                <div onclick="openSubTab('Payments API', 'Clientes', 'fa-user-group', 'emerald')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Clientes</div>
+                <div onclick="openSubTab('Payments API', 'Catálogo de produtos', 'fa-box-open', 'emerald')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Catálogo de produtos</div>
+                <div onclick="openSubTab('Payments API', 'Chaves de API', 'fa-key', 'emerald')" class="text-emerald-400 font-medium py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Chaves de API</div>
+                <div onclick="openSubTab('Payments API', 'Webhooks & Logs', 'fa-network-wired', 'emerald')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Webhooks & Logs</div>
+              </div>
+            </div>
+
+            <!-- MARKETPLACE API -->
+            <div>
+              <div class="flex items-center justify-between text-gray-300 py-1 px-1.5 hover:bg-gray-800/40 rounded cursor-pointer" onclick="toggleTree('marketApiTree')">
+                <div class="flex items-center space-x-2">
+                  <i id="marketApiTreeIcon" class="fa-solid fa-chevron-down text-[9px] text-gray-500 transition-transform"></i>
+                  <i class="fa-solid fa-store text-purple-400"></i>
+                  <span>Marketplace API</span>
+                </div>
+              </div>
+              <div id="marketApiTree" class="hidden pl-4 space-y-0.5 mt-0.5">
+                <div onclick="openSubTab('Marketplace API', 'Visão Geral', 'fa-chart-line', 'purple')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Visão Geral</div>
+                <div onclick="openSubTab('Marketplace API', 'Vendedores / Vendors', 'fa-users-gear', 'purple')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Vendedores / Vendors</div>
+                <div onclick="openSubTab('Marketplace API', 'Anúncios & Produtos', 'fa-tags', 'purple')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Anúncios & Produtos</div>
+                <div onclick="openSubTab('Marketplace API', 'Comissões & Repasses', 'fa-percent', 'purple')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Comissões & Repasses</div>
+                <div onclick="openSubTab('Marketplace API', 'Pedidos & Entregas', 'fa-truck-fast', 'purple')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Pedidos & Entregas</div>
+                <div onclick="openSubTab('Marketplace API', 'Integrações (Hub)', 'fa-cubes-stacked', 'purple')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Integrações (Hub)</div>
+                <div onclick="openSubTab('Marketplace API', 'Chaves de API', 'fa-key', 'purple')" class="text-purple-400 font-medium py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Chaves de API</div>
+                <div onclick="openSubTab('Marketplace API', 'Webhooks', 'fa-network-wired', 'purple')" class="text-gray-400 hover:text-gray-200 py-1 px-2 rounded hover:bg-gray-800/40 cursor-pointer">Webhooks</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+      <div class="p-2 border-t border-vscode-border bg-vscode-bg/30 text-[10px] text-gray-400 flex justify-between items-center">
+        <span>Licença: Active</span>
+        <button class="hover:text-cyan-400 flex items-center space-x-1">
+          <i class="fa-solid fa-download"></i>
+          <span>Export CSV</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- AREA CENTRAL: KANBAN -->
+    <main class="flex-1 bg-vscode-mainBg flex flex-col overflow-hidden">
+      
+      <div class="p-4 border-b border-vscode-border flex items-center justify-between shrink-0">
+        <div>
+          <div class="flex items-center space-x-3">
+            <h1 class="text-base font-bold text-gray-100">Funil de Vendas</h1>
+            <span class="bg-cyan-950 text-cyan-400 border border-cyan-800/60 text-[11px] px-2 py-0.5 rounded-full font-mono">
+              • R$ 30.600,00
+            </span>
+          </div>
+          <p class="text-[11px] text-gray-400 mt-0.5">Gerencie o fluxo de conversão e oportunidades de vendas em tempo real.</p>
+        </div>
+
+        <div class="flex items-center space-x-2">
+          <input type="text" placeholder="Filtrar por nome ou empre..." class="bg-vscode-bg border border-vscode-border rounded px-3 py-1 text-xs text-gray-200 w-44">
+          <select class="bg-vscode-bg border border-vscode-border rounded px-2 py-1 text-xs text-gray-300">
+            <option>Todas Prioridades</option>
+          </select>
+          <button class="bg-cyan-600 hover:bg-cyan-500 text-white px-3 py-1 rounded text-xs font-medium flex items-center space-x-1">
+            <i class="fa-solid fa-plus text-xs"></i>
+            <span>Novo Lead</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- KANBAN COLUNAS -->
+      <div class="flex-1 p-4 overflow-x-auto flex space-x-4 items-start">
+        
+        <!-- NOVO LEAD -->
+        <div class="w-72 bg-vscode-sidebar/60 border border-vscode-border rounded-lg flex flex-col shrink-0">
+          <div class="p-3 border-b border-vscode-border flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+              <h3 class="font-semibold text-gray-200 text-xs">NOVO LEAD</h3>
+            </div>
+            <span class="text-[11px] bg-vscode-bg text-gray-400 px-2 py-0.5 rounded font-mono font-bold">1</span>
+          </div>
+          <div class="p-2 text-[11px] text-gray-400 border-b border-vscode-border/40 font-mono flex justify-between">
+            <span>Subtotal:</span>
+            <span class="font-semibold text-cyan-300">R$ 4.500,00</span>
+          </div>
+          <div class="p-2 space-y-2.5">
+            <div class="bg-vscode-card border border-vscode-border rounded-md p-3">
+              <div class="flex items-start justify-between mb-1.5">
+                <h4 class="font-bold text-gray-100 text-sm">Homer Simpson</h4>
+                <span class="bg-amber-950/80 text-amber-400 border border-amber-800/50 text-[10px] px-1.5 py-0.5 rounded">MÉDIA</span>
+              </div>
+              <p class="text-gray-400 text-xs mb-2">Springfield Power</p>
+              <div class="flex items-center justify-between text-[11px] border-t border-vscode-border/50 pt-2 mt-2">
+                <div>
+                  <span class="text-gray-500 block text-[9px]">VALOR</span>
+                  <span class="font-bold text-gray-200 font-mono">R$ 4.500,00</span>
+                </div>
+                <div class="flex items-center space-x-1">
+                  <span class="bg-vscode-bg text-gray-400 text-[10px] px-2 py-0.5 rounded border border-vscode-border flex items-center space-x-1">
+                    <i class="fa-solid fa-globe text-cyan-400 text-[9px]"></i>
+                    <span>Formulário</span>
+                  </span>
+                  <span class="w-5 h-5 rounded-full bg-cyan-800 text-white text-[9px] flex items-center justify-center font-bold">HS</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CONTATO INICIAL -->
+        <div class="w-72 bg-vscode-sidebar/60 border border-vscode-border rounded-lg flex flex-col shrink-0">
+          <div class="p-3 border-b border-vscode-border flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              <h3 class="font-semibold text-gray-200 text-xs">CONTATO INICIAL</h3>
+            </div>
+            <span class="text-[11px] bg-vscode-bg text-gray-400 px-2 py-0.5 rounded font-mono font-bold">1</span>
+          </div>
+          <div class="p-2 text-[11px] text-gray-400 border-b border-vscode-border/40 font-mono flex justify-between">
+            <span>Subtotal:</span>
+            <span class="font-semibold text-amber-300">R$ 9.800,00</span>
+          </div>
+          <div class="p-2 space-y-2.5">
+            <div class="bg-vscode-card border border-vscode-border rounded-md p-3">
+              <div class="flex items-start justify-between mb-1.5">
+                <h4 class="font-bold text-gray-100 text-sm">Lisa Park</h4>
+                <span class="bg-rose-950/80 text-rose-400 border border-rose-800/50 text-[10px] px-1.5 py-0.5 rounded">ALTA</span>
+              </div>
+              <p class="text-gray-400 text-xs mb-2">Park Analytics</p>
+              <div class="flex items-center justify-between text-[11px] border-t border-vscode-border/50 pt-2 mt-2">
+                <div>
+                  <span class="text-gray-500 block text-[9px]">VALOR</span>
+                  <span class="font-bold text-gray-200 font-mono">R$ 9.800,00</span>
+                </div>
+                <div class="flex items-center space-x-1">
+                  <span class="bg-vscode-bg text-gray-400 text-[10px] px-2 py-0.5 rounded border border-vscode-border flex items-center space-x-1">
+                    <i class="fa-solid fa-user-plus text-amber-400 text-[9px]"></i>
+                    <span>Indicação</span>
+                  </span>
+                  <span class="w-5 h-5 rounded-full bg-amber-800 text-white text-[9px] flex items-center justify-center font-bold">LP</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROPOSTA ENVIADA -->
+        <div class="w-72 bg-vscode-sidebar/60 border border-vscode-border rounded-lg flex flex-col shrink-0">
+          <div class="p-3 border-b border-vscode-border flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>
+              <h3 class="font-semibold text-gray-200 text-xs">PROPOSTA ENVIADA</h3>
+            </div>
+          </div>
+          <div class="p-2 text-[11px] text-gray-400 border-b border-vscode-border/40 font-mono flex justify-between">
+            <span>Subtotal:</span>
+            <span class="font-semibold text-purple-300">R$ 2.300,00</span>
+          </div>
+          <div class="p-2 space-y-2.5">
+            <div class="bg-vscode-card border border-vscode-border rounded-md p-3">
+              <h4 class="font-bold text-gray-100 text-sm">Carlos Ruiz</h4>
+              <p class="text-gray-400 text-xs mb-2">Ruiz Imports</p>
+              <div class="text-[11px] border-t border-vscode-border/50 pt-2 mt-2">
+                <span class="text-gray-500 block text-[9px]">VALOR</span>
+                <span class="font-bold text-gray-200 font-mono">R$ 2.300,00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- RIGHT DRAWER: DETALHES DO LEAD -->
+    <aside class="w-80 bg-vscode-sidebar border-l border-vscode-border flex flex-col shrink-0">
+      <div class="p-3 border-b border-vscode-border flex items-center justify-between text-gray-200 font-bold">
+        <div class="flex items-center space-x-2">
+          <i class="fa-solid fa-circle-info text-cyan-400"></i>
+          <span>Detalhes do Lead</span>
+        </div>
+        <i class="fa-solid fa-xmark text-gray-500 hover:text-gray-300 cursor-pointer"></i>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4 space-y-4">
+        <!-- HEADER LEAD -->
+        <div class="bg-vscode-card border border-vscode-border rounded-lg p-3 flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-full bg-cyan-700 flex items-center justify-center text-white font-bold text-sm shrink-0">
+            MS
+          </div>
+          <div>
+            <h3 class="font-bold text-gray-100 text-sm">Maria Silva</h3>
+            <p class="text-gray-400 text-xs">Tech Solutions Ltd</p>
+            <span class="inline-block mt-1 bg-emerald-950 text-emerald-400 text-[10px] px-2 py-0.5 rounded font-medium border border-emerald-800/50">Lead Ativo</span>
+          </div>
+        </div>
+
+        <!-- STATS METRICS -->
+        <div class="grid grid-cols-2 gap-2">
+          <div class="bg-vscode-card border border-vscode-border rounded-lg p-2.5">
+            <span class="text-[10px] text-gray-400 block uppercase font-medium">VALOR ESTIMADO</span>
+            <span class="text-cyan-400 font-bold font-mono text-sm">R$ 3.000,00</span>
+          </div>
+          <div class="bg-vscode-card border border-vscode-border rounded-lg p-2.5">
+            <span class="text-[10px] text-gray-400 block uppercase font-medium">ORIGEM</span>
+            <span class="text-gray-200 font-semibold text-xs">Formulário Web</span>
+          </div>
+        </div>
+
+        <!-- DIRECT CONTACT -->
+        <div class="space-y-2">
+          <span class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider block">CONTATO DIRECTO</span>
+          <div class="bg-vscode-bg border border-vscode-border rounded p-2 flex items-center justify-between text-xs text-gray-300">
+            <span class="truncate">maria@techsolutions.com</span>
+            <i class="fa-regular fa-copy text-gray-500 hover:text-gray-300 cursor-pointer"></i>
+          </div>
+          <div class="bg-vscode-bg border border-vscode-border rounded p-2 flex items-center justify-between text-xs text-gray-300">
+            <span>+55 11 98765-4321</span>
+            <span class="text-emerald-400 font-medium flex items-center space-x-1 cursor-pointer hover:underline">
+              <i class="fa-brands fa-whatsapp"></i>
+              <span>Abrir Chat</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- TIMELINE -->
+        <div class="space-y-3 pt-2">
+          <span class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider block">LINHA DO TEMPO</span>
+          <div class="space-y-3 relative pl-4 border-l border-vscode-border/80">
+            <div class="relative">
+              <span class="w-2 h-2 rounded-full bg-cyan-400 absolute -left-[21px] top-1"></span>
+              <p class="text-gray-200 font-semibold text-xs">Proposta enviada por e-mail</p>
+              <p class="text-[10px] text-gray-400">Hoje às 14:32 por David Chen</p>
+            </div>
+            <div class="relative">
+              <span class="w-2 h-2 rounded-full bg-amber-400 absolute -left-[21px] top-1"></span>
+              <p class="text-gray-200 font-semibold text-xs">Reunião rápida realizada (Google Meet)</p>
+              <p class="text-[10px] text-gray-400">Ontem às 10:00</p>
+            </div>
+            <div class="relative">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 absolute -left-[21px] top-1"></span>
+              <p class="text-gray-200 font-semibold text-xs">Lead cadastrado via Webhook API</p>
+              <p class="text-[10px] text-gray-400">há 3 dias</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FOOTER QUICK EMAIL -->
+      <div class="p-3 border-t border-vscode-border bg-vscode-bg/50 flex items-center justify-between text-[11px]">
+        <div class="flex items-center space-x-1 text-cyan-400 font-medium cursor-pointer hover:underline">
+          <i class="fa-solid fa-paper-plane"></i>
+          <span>Envio Rápido de E-mail</span>
+        </div>
+        <span class="text-gray-400 text-[10px]">Consumo: 1 API Credit</span>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- STATUS BAR AZUL NO RODAPÉ -->
+  <footer class="h-6 bg-vscode-statusBar text-white flex items-center justify-between px-3 text-[11px] shrink-0 font-mono">
+    <div class="flex items-center space-x-3">
+      <span class="flex items-center space-x-1 font-bold">
+        <i class="fa-solid fa-laptop text-[10px]"></i>
+        <span>Sistema Operacional</span>
+      </span>
+      <span>|</span>
+      <span class="flex items-center space-x-1">
+        <i class="fa-solid fa-wifi text-[10px]"></i>
+        <span>WS: Live</span>
+      </span>
+      <span>|</span>
+      <span class="flex items-center space-x-1">
+        <i class="fa-solid fa-building text-[10px]"></i>
+        <span>Minha Empresa Ltd</span>
+      </span>
+    </div>
+
+    <div class="flex items-center space-x-3 text-blue-100">
+      <span>Ctrl+K busca</span>
+      <span>•</span>
+      <span>Ctrl+B barra lateral</span>
+      <span>|</span>
+      <span class="flex items-center space-x-1">
+        <i class="fa-solid fa-credit-card text-[10px]"></i>
+        <span>Starter: € 68,00/mês</span>
+      </span>
+      <span>|</span>
+      <span class="flex items-center space-x-1">
+        <i class="fa-solid fa-bolt text-[10px]"></i>
+        <span>Consumo API: € 0,50</span>
+      </span>
+      <span>|</span>
+      <span class="font-bold text-white">Saldo: € 8,74</span>
+    </div>
+  </footer>
+
+</body>
+</html>
