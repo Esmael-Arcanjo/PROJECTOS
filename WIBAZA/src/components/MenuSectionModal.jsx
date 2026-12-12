@@ -1,15 +1,13 @@
 import { X } from 'lucide-react'
+import { money } from '../utils/money.js'
 
-const categories = [
-  'Calçados',
-  'Eletrônicos',
-  'Acessórios',
-  'Moda',
-  'Bolsas',
-  'Outros',
-]
-
-export function MenuSectionModal({ item, onClose, onSelectCategory }) {
+export function MenuSectionModal({
+  item,
+  categories,
+  orders,
+  onClose,
+  onSelectCategory,
+}) {
   if (!item) return null
 
   const Icon = item.icon
@@ -46,7 +44,38 @@ export function MenuSectionModal({ item, onClose, onSelectCategory }) {
           {item.description}
         </p>
 
-        {item.label === 'Categorias' ? (
+        {item.label === 'Meus pedidos' ? (
+          orders.length > 0 ? (
+            <div className="mt-5 space-y-2">
+              {orders.map((order) => (
+                <div
+                  key={order.id}
+                  className="rounded-2xl bg-neutral-50 p-4 text-sm"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <strong className="font-medium text-[#171719]">
+                      {order.id}
+                    </strong>
+                    <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
+                      {order.status}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-neutral-500">
+                    {order.items.reduce(
+                      (sum, orderItem) => sum + orderItem.quantity,
+                      0,
+                    )}{' '}
+                    itens · {money(order.total)}
+                  </p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="mt-5 rounded-2xl bg-neutral-50 p-4 text-sm text-neutral-500">
+              Você ainda não fez nenhum pedido neste navegador.
+            </div>
+          )
+        ) : item.label === 'Categorias' ? (
           <div className="mt-5 grid grid-cols-2 gap-2">
             {categories.map((category) => (
               <button

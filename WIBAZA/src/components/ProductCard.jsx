@@ -1,7 +1,13 @@
-import { Eye, Plus } from 'lucide-react'
+import { Eye, Heart, Plus } from 'lucide-react'
 import { money } from '../utils/money.js'
 
-export function ProductCard({ product, onSelect, onAddToCart }) {
+export function ProductCard({
+  product,
+  isFavorite,
+  onSelect,
+  onAddToCart,
+  onToggleFavorite,
+}) {
   return (
     <article className="product-card group flex h-full min-w-0 flex-col bg-transparent p-1 shadow-none sm:p-2">
       <button
@@ -19,14 +25,37 @@ export function ProductCard({ product, onSelect, onAddToCart }) {
       </button>
 
       <div className="flex min-h-[82px] flex-1 flex-col justify-between px-0.5 pb-0.5 pt-3.5 sm:min-h-[88px] sm:pt-4 lg:pt-4.5">
-        <h2 className="truncate text-[15px] font-normal leading-tight tracking-[-0.025em] text-[#171719] sm:text-[17px] lg:text-[19px]">
-          {product.name}
-        </h2>
+        <div className="min-w-0">
+          <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-neutral-400">
+            {product.category}
+          </p>
+          <h2 className="truncate text-[15px] font-normal leading-tight tracking-[-0.025em] text-[#171719] sm:text-[17px] lg:text-[19px]">
+            {product.name}
+          </h2>
+        </div>
         <div className="mt-2.5 flex items-center justify-between gap-2 sm:mt-3">
           <span className="whitespace-nowrap text-[14px] font-normal tracking-[-0.02em] text-[#202024] sm:text-[16px] lg:text-[18px]">
             {money(product.price)}
           </span>
           <div className="flex shrink-0 items-center gap-2.5 sm:gap-3.5">
+            <button
+              type="button"
+              onClick={() => onToggleFavorite(product.id)}
+              className="icon-action"
+              aria-label={
+                isFavorite
+                  ? `Remover ${product.name} dos favoritos`
+                  : `Favoritar ${product.name}`
+              }
+              aria-pressed={isFavorite}
+            >
+              <Heart
+                size={20}
+                strokeWidth={1.8}
+                fill={isFavorite ? '#f28b22' : 'none'}
+                color={isFavorite ? '#f28b22' : 'currentColor'}
+              />
+            </button>
             <button
               type="button"
               onClick={() => onSelect(product)}

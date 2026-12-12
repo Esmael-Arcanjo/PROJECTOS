@@ -1,7 +1,34 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+
+const STORAGE_KEY = 'wibaza-cart'
+
+function readCart(products) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY))
+    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return {}
+
+    const validIds = new Set(products.map((product) => String(product.id)))
+    return Object.fromEntries(
+      Object.entries(saved).filter(
+        ([id, quantity]) =>
+          validIds.has(id) && Number.isInteger(quantity) && quantity > 0,
+      ),
+    )
+  } catch {
+    return {}
+  }
+}
 
 export function useCart(products) {
-  const [cart, setCart] = useState({})
+  const [cart, setCart] = useState(() => readCart(products))
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cart))
+    } catch {
+      // A loja continua funcionando mesmo se o navegador bloquear o storage.
+    }
+  }, [cart])
 
   const cartCount = Object.values(cart).reduce((sum, qty) => sum + qty, 0)
 
@@ -40,5 +67,16 @@ export function useCart(products) {
     })
   }
 
-  return { cartCount, cartItems, total, addToCart, changeQuantity }
+  function clearCart() {
+    setCart({})
+  }
+
+  return {
+    cartCount,
+    cartItems,
+    total,
+    addToCart,
+    changeQuantity,
+    clearCart,
+  }
 }

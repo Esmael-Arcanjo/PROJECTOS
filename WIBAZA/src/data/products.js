@@ -2,6 +2,7 @@ export const products = [
   {
     id: 1,
     name: 'Tênis Runner',
+    category: 'Calçados',
     price: 429.90,
     image: 'https://images.unsplash.com/photo-1608231387042-66d1773070a5?auto=format&fit=crop&w=900&q=90',
     alt: 'Tênis branco minimalista',
@@ -9,6 +10,7 @@ export const products = [
   {
     id: 2,
     name: 'Fones ANC',
+    category: 'Eletrônicos',
     price: 899.90,
     image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=90',
     alt: 'Fones de ouvido',
@@ -16,6 +18,7 @@ export const products = [
   {
     id: 3,
     name: 'Relógio Smart',
+    category: 'Eletrônicos',
     price: 799.90,
     image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=90',
     alt: 'Relógio inteligente',
@@ -23,6 +26,7 @@ export const products = [
   {
     id: 4,
     name: 'Bolsa Crossbody',
+    category: 'Bolsas',
     price: 259.90,
     image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=90',
     alt: 'Bolsa preta',
@@ -30,6 +34,7 @@ export const products = [
   {
     id: 5,
     name: 'Óculos Solar',
+    category: 'Acessórios',
     price: 189.90,
     image: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=900&q=90',
     alt: 'Óculos de sol',
@@ -37,6 +42,7 @@ export const products = [
   {
     id: 6,
     name: 'Mochila Tech',
+    category: 'Bolsas',
     price: 379.90,
     image: 'https://images.unsplash.com/photo-1622560480654-d96214fdc887?auto=format&fit=crop&w=900&q=90',
     alt: 'Mochila preta',
@@ -44,6 +50,7 @@ export const products = [
   {
     id: 7,
     name: 'Jaqueta Casual',
+    category: 'Moda',
     price: 329.90,
     image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=900&q=90',
     alt: 'Jaqueta casual',
@@ -51,6 +58,7 @@ export const products = [
   {
     id: 8,
     name: 'Camiseta Básica',
+    category: 'Moda',
     price: 89.90,
     image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=90',
     alt: 'Camiseta básica',
@@ -58,6 +66,7 @@ export const products = [
   {
     id: 9,
     name: 'Tênis Esportivo',
+    category: 'Calçados',
     price: 499.90,
     image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=90',
     alt: 'Tênis esportivo',
@@ -65,6 +74,7 @@ export const products = [
   {
     id: 10,
     name: 'Carteira Slim',
+    category: 'Acessórios',
     price: 119.90,
     image: 'https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=900&q=90',
     alt: 'Carteira slim',
@@ -72,6 +82,7 @@ export const products = [
   {
     id: 11,
     name: 'Garrafa Térmica',
+    category: 'Outros',
     price: 79.90,
     image: 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=900&q=90',
     alt: 'Garrafa térmica',
@@ -79,6 +90,7 @@ export const products = [
   {
     id: 12,
     name: 'Câmera Compacta',
+    category: 'Eletrônicos',
     price: 1299.90,
     image: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=900&q=90',
     alt: 'Câmera compacta',
@@ -86,6 +98,7 @@ export const products = [
   {
     id: 13,
     name: 'Perfume Elegance',
+    category: 'Beleza',
     price: 219.90,
     image: 'https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=900&q=90',
     alt: 'Frasco de perfume',
@@ -93,6 +106,7 @@ export const products = [
   {
     id: 14,
     name: 'Chapéu Urbano',
+    category: 'Moda',
     price: 99.90,
     image: 'https://images.unsplash.com/photo-1521369909029-2afed882baee?auto=format&fit=crop&w=900&q=90',
     alt: 'Chapéu urbano',
@@ -100,6 +114,7 @@ export const products = [
   {
     id: 15,
     name: 'Óculos Moderno',
+    category: 'Acessórios',
     price: 229.90,
     image: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=900&q=90',
     alt: 'Óculos moderno',
@@ -107,6 +122,7 @@ export const products = [
   {
     id: 16,
     name: 'Bolsa de Viagem',
+    category: 'Bolsas',
     price: 459.90,
     image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=90',
     alt: 'Bolsa de viagem',

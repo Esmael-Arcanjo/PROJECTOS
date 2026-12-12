@@ -8,6 +8,7 @@ export function CartDrawer({
   total,
   onClose,
   onChangeQuantity,
+  onCheckout,
 }) {
   if (!open) return null
 
@@ -98,6 +99,7 @@ export function CartDrawer({
           </div>
           <button
             type="button"
+            onClick={onCheckout}
             disabled={!count}
             className="w-full rounded-full bg-[#171719] py-4 text-sm font-medium text-white transition hover:bg-black disabled:cursor-not-allowed disabled:bg-neutral-300"
           >
