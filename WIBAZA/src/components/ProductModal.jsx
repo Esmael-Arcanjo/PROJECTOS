@@ -28,7 +28,12 @@ export function ProductModal({ product, onClose, onAddToCart }) {
             className="h-full w-full object-contain mix-blend-multiply"
           />
         </div>
-        <h3 className="text-xl font-medium text-[#171719]">{product.name}</h3>
+        <p className="text-xs font-medium uppercase tracking-[0.08em] text-neutral-400">
+          {product.category}
+        </p>
+        <h3 className="mt-1 text-xl font-medium text-[#171719]">
+          {product.name}
+        </h3>
         <p className="mt-2 text-lg text-[#171719]">{money(product.price)}</p>
         <button
           type="button"
